@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tractor Service - Customer Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-center text-green-700 mb-6">🚜 Tractor Service - Customer Manager</h1>
+
+    <!-- Form -->
+    <div class="bg-white p-6 rounded-2xl shadow-md mb-6">
+      <h2 class="text-xl font-semibold mb-4">Add Customer</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input id="name" class="p-2 border rounded" placeholder="Customer Name" />
+        <input id="phone" class="p-2 border rounded" placeholder="Phone Number" />
+        <input id="land" class="p-2 border rounded" placeholder="Land Size (acres)" />
+        <input id="hours" class="p-2 border rounded" placeholder="Hours Worked" />
+        <input id="rate" class="p-2 border rounded" placeholder="Rate per Hour" />
+        <select id="status" class="p-2 border rounded">
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+      <button onclick="addCustomer()" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">Add Customer</button>
+    </div>
+
+    <!-- Customer Table -->
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+      <h2 class="text-xl font-semibold mb-4">Customer Records</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-green-200">
+              <th class="border p-2">Name</th>
+              <th class="border p-2">Phone</th>
+              <th class="border p-2">Land (acres)</th>
+              <th class="border p-2">Hours</th>
+              <th class="border p-2">Rate</th>
+              <th class="border p-2">Total</th>
+              <th class="border p-2">Status</th>
+              <th class="border p-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customerTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let customers = JSON.parse(localStorage.getItem("customers")) || [];
+
+    function renderTable() {
+      const table = document.getElementById("customerTable");
+      table.innerHTML = "";
+      customers.forEach((c, idx) => {
+        table.innerHTML += `
+          <tr class="text-center">
+            <td class="border p-2">${c.name}</td>
+            <td class="border p-2">${c.phone}</td>
+            <td class="border p-2">${c.land}</td>
+            <td class="border p-2">${c.hours}</td>
+            <td class="border p-2">₹${c.rate}</td>
+            <td class="border p-2 font-bold text-green-700">₹${c.total}</td>
+            <td class="border p-2 ${c.status === 'Paid' ? 'text-green-600' : 'text-red-600'}">${c.status}</td>
+            <td class="border p-2 space-x-2">
+              <button onclick="deleteCustomer(${idx})" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Delete</button>
+              <button onclick="toggleStatus(${idx})" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">Toggle Status</button>
+            </td>
+          </tr>`;
+      });
+      localStorage.setItem("customers", JSON.stringify(customers));
+    }
+
+    function addCustomer() {
+      const name = document.getElementById("name").value;
+      const phone = document.getElementById("phone").value;
+      const land = document.getElementById("land").value;
+      const hours = document.getElementById("hours").value;
+      const rate = document.getElementById("rate").value;
+      const status = document.getElementById("status").value;
+
+      if (!name || !phone) return alert("Name and Phone required!");
+
+      const total = Number(hours) * Number(rate);
+      customers.push({ name, phone, land, hours, rate, total, status });
+      renderTable();
+
+      // clear inputs
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("land").value = "";
+      document.getElementById("hours").value = "";
+      document.getElementById("rate").value = "";
+      document.getElementById("status").value = "Pending";
+    }
+
+    function deleteCustomer(idx) {
+      customers.splice(idx, 1);
+      renderTable();
+    }
+
+    function toggleStatus(idx) {
+      customers[idx].status = customers[idx].status === "Paid" ? "Pending" : "Paid";
+      renderTable();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
